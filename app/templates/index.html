@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WhisperX Local Transcriber</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>WhisperX Local Transcriber</h1>
+
+      {% if error %}
+      <div class="alert">{{ error }}</div>
+      {% endif %}
+
+      <form method="get" action="/">
+        <label>Media folder path on this machine</label>
+        <div class="row">
+          <input type="text" name="folder" placeholder="/path/to/media" value="{{ folder }}" />
+          <button type="submit">Browse</button>
+        </div>
+        <small>Provide a local directory containing audio/video files.</small>
+      </form>
+
+      {% if files and files|length > 0 %}
+      <hr />
+      <h2>Found {{ files|length }} media file(s)</h2>
+
+      <form method="post" action="/start">
+        <input type="hidden" name="folder" value="{{ folder }}" />
+
+        <label>Choose file</label>
+        <select name="filename">
+          {% for f in files %}
+          <option value="{{ f.name }}">{{ f.name }}</option>
+          {% endfor %}
+        </select>
+
+        <div class="grid">
+          <div>
+            <label>Model</label>
+            <select name="model">
+              <option value="auto" {% if default_model == 'auto' %}selected{% endif %}>Auto ({{ recommended_model }})</option>
+              <option value="tiny">tiny</option>
+              <option value="base">base</option>
+              <option value="small">small</option>
+              <option value="medium">medium</option>
+              <option value="large">large</option>
+              <option value="large-v2">large-v2</option>
+              <option value="large-v3">large-v3</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Language</label>
+            <input type="text" name="language" value="{{ default_language }}" />
+          </div>
+
+          <div class="checkbox">
+            <label><input type="checkbox" name="align" {% if default_align %}checked{% endif %}/> Alignment</label>
+          </div>
+
+          <div class="checkbox">
+            <label><input type="checkbox" name="diarization" {% if default_diarization %}checked{% endif %}/> Diarization (HF token)</label>
+          </div>
+        </div>
+
+        <button type="submit">Transcribe</button>
+      </form>
+      {% endif %}
+
+      <hr />
+      <details>
+        <summary>Hardware</summary>
+        <ul>
+          <li>Device: {{ hardware.device }}</li>
+          <li>GPU: {{ hardware.gpu_name if hardware.gpu_name else 'N/A' }}</li>
+          <li>Compute type: {{ hardware.compute_type }}</li>
+        </ul>
+      </details>
+    </div>
+  </body>
+  </html>

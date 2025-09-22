@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Transcription Result</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Result</h1>
+      <p><strong>File:</strong> {{ file.name }}</p>
+      <p><strong>Model:</strong> {{ model }}</p>
+      <p><strong>Device:</strong> {{ hardware.device }} ({{ hardware.compute_type }})</p>
+      <p><strong>Memory:</strong> {{ memory_msg }} {% if not memory_ok %}<span class="warn">(model may be downgraded)</span>{% endif %}</p>
+
+      <h2>Downloads</h2>
+      <ul>
+        <li><a href="/download?path={{ exports.txt }}">TXT</a></li>
+        <li><a href="/download?path={{ exports.srt }}">SRT</a></li>
+        <li><a href="/download?path={{ exports.vtt }}">VTT</a></li>
+        <li><a href="/download?path={{ exports.json }}">JSON</a></li>
+      </ul>
+
+      <h2>Preview</h2>
+      <div class="preview">
+        {% set segments = (result.aligned.segments if result.aligned and result.aligned.segments else result.raw.segments) %}
+        {% for s in segments %}
+          <div class="seg"><span class="ts">[{{ '%.1f'|format(s.start) }}-{{ '%.1f'|format(s.end) }}]</span> {{ s.text }}</div>
+        {% endfor %}
+      </div>
+
+      <p><a href="/?folder={{ file.parent }}">Back</a></p>
+    </div>
+  </body>
+  </html>
+
